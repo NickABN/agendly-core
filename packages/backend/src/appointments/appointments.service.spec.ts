@@ -133,6 +133,7 @@ describe('AppointmentsService.updateStatus cancellation email (tenant timezone)'
     const prisma = buildPrisma({
       appointment: {
         id: 'appt-1',
+        status: 'CONFIRMED',
         clientName: 'Ana',
         clientEmail: 'ana@example.com',
         startTime: new Date('2030-06-10T15:00:00.000Z'),
@@ -158,6 +159,128 @@ describe('AppointmentsService.updateStatus cancellation email (tenant timezone)'
         date: expect.stringContaining('junio'),
       }),
     );
+  });
+});
+
+describe('AppointmentsService.updateStatus transitions', () => {
+  function setup(status: string) {
+    const prisma = buildPrisma({
+      appointment: {
+        id: 'appt-1',
+        status,
+        clientName: 'Ana',
+        clientEmail: 'ana@example.com',
+        startTime: new Date('2030-06-10T15:00:00.000Z'),
+        employee: { name: 'María' },
+        service: { name: 'Corte' },
+        tenant: {
+          name: 'Salón',
+          slug: 'salon',
+          timezone: 'America/Mexico_City',
+        },
+      },
+    });
+    const email = buildEmail();
+    const service = new AppointmentsService(
+      prisma as never,
+      email as never,
+      buildRisk() as never,
+      null as never,
+      null as never,
+    );
+    return { service, prisma, email };
+  }
+
+  it.each(['CANCELLED', 'COMPLETED', 'NO_SHOW'] as const)(
+    'allows CONFIRMED -> %s',
+    async (target) => {
+      const { service, prisma } = setup('CONFIRMED');
+      prisma.appointment.update.mockResolvedValue({
+        id: 'appt-1',
+        status: target,
+      });
+
+      await expect(
+        service.updateStatus(TENANT_ID, 'appt-1', target),
+      ).resolves.toEqual({ id: 'appt-1', status: target });
+      expect(prisma.appointment.update).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each([
+    [
+      'COMPLETED',
+      'CANCELLED',
+      'No se puede cambiar una cita de completada a cancelada',
+    ],
+    [
+      'CANCELLED',
+      'CONFIRMED',
+      'No se puede cambiar una cita de cancelada a confirmada',
+    ],
+    [
+      'NO_SHOW',
+      'COMPLETED',
+      'No se puede cambiar una cita de no asistida a completada',
+    ],
+    [
+      'CONFIRMED',
+      'CONFIRMED',
+      'No se puede cambiar una cita de confirmada a confirmada',
+    ],
+  ] as const)(
+    'rejects %s -> %s with 400 and no update or email',
+    async (from, to, message) => {
+      const { service, prisma, email } = setup(from);
+
+      const updateStatus = service.updateStatus(TENANT_ID, 'appt-1', to);
+      await expect(updateStatus).rejects.toBeInstanceOf(BadRequestException);
+      await expect(updateStatus).rejects.toMatchObject({
+        status: 400,
+        message,
+      });
+      expect(prisma.appointment.update).not.toHaveBeenCalled();
+      expect(email.sendBookingCancellation).not.toHaveBeenCalled();
+    },
+  );
+
+  it('maps an exclusion violation (23P01) on update to 409', async () => {
+    const { service, prisma } = setup('CONFIRMED');
+    prisma.appointment.update.mockRejectedValue(
+      new Error('conflicting key value violates appointment_no_overlap 23P01'),
+    );
+
+    await expect(
+      service.updateStatus(TENANT_ID, 'appt-1', 'COMPLETED'),
+    ).rejects.toMatchObject({
+      status: 409,
+      message: 'Este horario ya está ocupado',
+    });
+  });
+
+  it('rethrows unrelated update errors untouched', async () => {
+    const { service, prisma } = setup('CONFIRMED');
+    prisma.appointment.update.mockRejectedValue(new Error('boom'));
+
+    await expect(
+      service.updateStatus(TENANT_ID, 'appt-1', 'COMPLETED'),
+    ).rejects.toThrow('boom');
+  });
+
+  it('still emails the client on CONFIRMED -> CANCELLED', async () => {
+    const { service, email } = setup('CONFIRMED');
+
+    await service.updateStatus(TENANT_ID, 'appt-1', 'CANCELLED', 'motivo');
+
+    expect(email.sendBookingCancellation).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not email on CONFIRMED -> COMPLETED', async () => {
+    const { service, email } = setup('CONFIRMED');
+
+    await service.updateStatus(TENANT_ID, 'appt-1', 'COMPLETED');
+
+    expect(email.sendBookingCancellation).not.toHaveBeenCalled();
   });
 });
 
