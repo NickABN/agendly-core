@@ -223,18 +223,29 @@ export class BookingService {
   }
 }
 
-/** Postgres exclusion-constraint violation (23P01) on appointment_no_overlap. */
+/**
+ * SQLSTATE of a Postgres error raised through Prisma. With the pg driver
+ * adapter it arrives as `cause.code` (`DriverAdapterError`); a raw-query
+ * failure (`P2010`) carries it as `meta.code`.
+ */
+function postgresCode(err: unknown): string | undefined {
+  if (typeof err !== 'object' || err === null) return undefined;
+  const { cause, meta } = err as {
+    cause?: { code?: unknown; originalCode?: unknown };
+    meta?: { code?: unknown };
+  };
+  const code = cause?.originalCode ?? cause?.code ?? meta?.code;
+  return typeof code === 'string' ? code : undefined;
+}
+
+/** Postgres exclusion_violation (23P01) from appointment_no_overlap. */
 export function isNoOverlapViolation(err: unknown): boolean {
-  const message = err instanceof Error ? err.message : String(err);
-  return (
-    message.includes('appointment_no_overlap') || message.includes('23P01')
-  );
+  return postgresCode(err) === '23P01';
 }
 
 /** Postgres deadlock (40P01). */
 function isDeadlock(err: unknown): boolean {
-  const message = err instanceof Error ? err.message : String(err);
-  return message.includes('40P01') || /deadlock detected/i.test(message);
+  return postgresCode(err) === '40P01';
 }
 
 /**

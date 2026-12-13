@@ -28,6 +28,13 @@ function buildDto(
   } as CreateBookingDtoType;
 }
 
+/** Shape of a Postgres error raised through Prisma's pg driver adapter. */
+function pgError(code: string): Error {
+  return Object.assign(new Error('driver adapter error'), {
+    cause: { kind: 'postgres', code, originalCode: code },
+  });
+}
+
 describe('BookingService.createBooking', () => {
   let prisma: {
     service: { findFirst: jest.Mock };
@@ -268,11 +275,7 @@ describe('BookingService.createBooking', () => {
   });
 
   it('maps the DB exclusion-constraint violation to a 409', async () => {
-    prisma.$transaction.mockRejectedValue(
-      new Error(
-        'conflicting key value violates exclusion constraint "appointment_no_overlap"',
-      ),
-    );
+    prisma.$transaction.mockRejectedValue(pgError('23P01'));
 
     await expect(
       bookingService.createBooking(TENANT_ID, buildDto()),
@@ -280,13 +283,22 @@ describe('BookingService.createBooking', () => {
   });
 
   it('maps a Postgres deadlock (40P01) between concurrent bookings to a 409', async () => {
-    prisma.$transaction.mockRejectedValue(
-      new Error('deadlock detected (code 40P01)'),
-    );
+    prisma.$transaction.mockRejectedValue(pgError('40P01'));
 
     await expect(
       bookingService.createBooking(TENANT_ID, buildDto()),
     ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('detects conflicts by the Postgres error code, not by message text', async () => {
+    const lookalike = new Error(
+      'value "appointment_no_overlap 23P01 40P01" too long for type character varying(10)',
+    );
+    prisma.$transaction.mockRejectedValue(lookalike);
+
+    await expect(
+      bookingService.createBooking(TENANT_ID, buildDto()),
+    ).rejects.toBe(lookalike);
   });
 
   it('still surfaces unrelated database errors unchanged', async () => {

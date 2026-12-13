@@ -187,31 +187,23 @@ export class AppointmentsService {
       );
     }
 
-    let updated;
-    try {
-      updated = await this.prisma.appointment.update({
-        where: { id: appointmentId },
-        data: { status, cancellationReason },
-      });
-    } catch (err) {
-      if (isSlotConflict(err)) {
-        throw new ConflictException('Este horario ya está ocupado');
-      }
-      throw err;
+    // Conditional write: only applies if nobody changed the status since the
+    // read above, so two concurrent transitions cannot both win.
+    const { count } = await this.prisma.appointment.updateMany({
+      where: { id: appointmentId, tenantId, status: appointment.status },
+      data: { status, cancellationReason },
+    });
+    if (count === 0) {
+      throw new ConflictException(
+        'La cita cambió mientras la actualizabas. Recarga e intenta de nuevo.',
+      );
     }
 
-    if (
-      appointment.status !== status &&
-      status === 'CANCELLED' &&
-      appointment.clientEmail
-    ) {
+    if (status === 'CANCELLED' && appointment.clientEmail) {
       this.sendCancellationEmail(appointment, cancellationReason);
     }
 
-    return {
-      id: updated.id,
-      status: updated.status,
-    };
+    return { id: appointmentId, status };
   }
 
   /**
