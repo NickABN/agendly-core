@@ -374,6 +374,7 @@ describe('AppointmentsService.reschedule', () => {
     expect(prisma.appointment.update).toHaveBeenCalledWith({
       where: { id: 'appt-1' },
       data: {
+        bufferMinutes: 15,
         startTime: new Date(NEW_START),
         endTime: new Date('2030-06-11T16:45:00.000Z'),
         employeeId: 'emp-1',
@@ -392,6 +393,18 @@ describe('AppointmentsService.reschedule', () => {
         time: expect.stringMatching(/11:00/),
         previousTime: expect.stringMatching(/10:00/),
         manageUrl: 'https://app.test/cita/appt-1.sig',
+      }),
+    );
+  });
+
+  it('persists the service buffer when rescheduling', async () => {
+    const { service, prisma } = setup();
+
+    await service.reschedule(TENANT_ID, 'appt-1', NEW_START);
+
+    expect(prisma.appointment.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ bufferMinutes: 15 }),
       }),
     );
   });

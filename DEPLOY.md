@@ -36,7 +36,7 @@ docker compose down -v                 # frenar y borrar datos
 
 1. Crear proyecto en https://neon.tech (región cercana, ej. `aws-us-east`).
 2. Copiar el **connection string** (formato `postgresql://user:pass@host/db?sslmode=require`). El `sslmode=require` es necesario y `pg`/adapter-pg lo respetan.
-3. `btree_gist`: la migración `20260704022123_add_appointment_no_overlap_constraint` corre `CREATE EXTENSION IF NOT EXISTS btree_gist` — **Neon lo soporta** sin superuser. No hay que hacer nada manual; `prisma migrate deploy` lo crea.
+3. `btree_gist`: la migración `20260704022123_add_appointment_no_overlap_constraint` crea la extensión y `20261213120000_appointment_buffer_in_no_overlap` actualiza la restricción para incluir el buffer guardado en cada cita. **Neon lo soporta** sin superuser. No hay que hacer nada manual; `prisma migrate deploy` lo crea.
 4. Las migraciones se aplican solas cuando arranca el backend en Render (entrypoint). Si querés aplicarlas a mano antes:
    ```bash
    cd packages/backend

@@ -143,6 +143,7 @@ export class BookingService {
             clientEmail: dto.clientEmail,
             startTime,
             endTime,
+            bufferMinutes: service.bufferMinutes,
             channel: (dto.channel as AppointmentChannel) || 'WEB',
             bookingDurationSec:
               dto.bookingDurationMs !== undefined

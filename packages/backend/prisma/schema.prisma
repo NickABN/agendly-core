@@ -275,6 +275,7 @@ model Appointment {
   clientEmail        String?
   startTime          DateTime
   endTime            DateTime
+  bufferMinutes      Int                 @default(0)
   status             AppointmentStatus   @default(CONFIRMED)
   channel            AppointmentChannel  @default(WEB)
   cancellationReason String?

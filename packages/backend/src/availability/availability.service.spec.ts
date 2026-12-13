@@ -114,6 +114,20 @@ describe('AvailabilityService.generateSlots', () => {
     ]);
   });
 
+  it('rejects a candidate whose own buffer overlaps the next appointment', () => {
+    const slots = service.generateSlots(
+      '2026-03-20',
+      '10:00',
+      '13:00',
+      60,
+      15,
+      [{ start: at('11:00'), end: at('12:00') }],
+      BUSINESS_TZ,
+    );
+
+    expect(slots.map((slot) => slot.start)).not.toContain(iso('10:00'));
+  });
+
   it('handles 30-minute services correctly', () => {
     const slots = service.generateSlots(
       '2026-03-20',
@@ -272,6 +286,50 @@ describe('AvailabilityService.getAvailableSlots (tenant timezone threading)', ()
     bufferMinutes: 0,
   };
 
+  it('blocks a 60-minute slot starting at a booked appointment end with a buffer', async () => {
+    const appointment = {
+      startTime: at('10:00', FRIDAY),
+      endTime: at('11:00', FRIDAY),
+      bufferMinutes: 15,
+    };
+    const prisma = buildPrisma({
+      appointments: [appointment],
+      schedules: [{ startTime: '09:00', endTime: '13:00' }],
+    });
+    const availability = new AvailabilityService(prisma as never);
+
+    const slots = await availability.getAvailableSlots({
+      ...baseParams,
+      date: FRIDAY,
+      timezone: BUSINESS_TZ,
+    });
+    const starts = slots.map((slot) => slot.start);
+
+    expect(starts).not.toContain(iso('11:00', FRIDAY));
+    expect(starts).toContain(iso('12:00', FRIDAY));
+  });
+
+  it('offers a slot exactly when the previous appointment buffer ends', async () => {
+    const appointment = {
+      startTime: at('10:00', FRIDAY),
+      endTime: at('11:00', FRIDAY),
+      bufferMinutes: 15,
+    };
+    const prisma = buildPrisma({
+      appointments: [appointment],
+      schedules: [{ startTime: '11:15', endTime: '12:15' }],
+    });
+    const slots = await new AvailabilityService(
+      prisma as never,
+    ).getAvailableSlots({
+      ...baseParams,
+      date: FRIDAY,
+      timezone: BUSINESS_TZ,
+    });
+
+    expect(slots.map((slot) => slot.start)).toContain(iso('11:15', FRIDAY));
+  });
+
   afterEach(() => {
     jest.useRealTimers();
   });
@@ -292,7 +350,9 @@ describe('AvailabilityService.getAvailableSlots (tenant timezone threading)', ()
       expect.objectContaining({
         where: expect.objectContaining({
           startTime: { lt: new Date('2026-07-04T07:00:00.000Z') },
-          endTime: { gt: new Date('2026-07-03T07:00:00.000Z') },
+          // Day start minus the 24 h buffer lookback: an appointment ending
+          // before midnight can still block this day through its buffer.
+          endTime: { gt: new Date('2026-07-02T07:00:00.000Z') },
         }),
       }),
     );

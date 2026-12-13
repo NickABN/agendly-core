@@ -123,6 +123,21 @@ describe('BookingService.createBooking', () => {
     expect(prisma.privacyConsent.create).toHaveBeenCalled();
   });
 
+  it('persists the service buffer on the appointment', async () => {
+    prisma.service.findFirst.mockResolvedValue({
+      ...serviceRow,
+      bufferMinutes: 15,
+    });
+
+    await bookingService.createBooking(TENANT_ID, buildDto());
+
+    expect(prisma.appointment.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ bufferMinutes: 15 }),
+      }),
+    );
+  });
+
   it('persists the normalized E.164 phone on both the appointment and the consent', async () => {
     // A DTO built through class-transformer normalizes loose input; the service
     // then writes the SAME canonical value to Appointment AND PrivacyConsent.

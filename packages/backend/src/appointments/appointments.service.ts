@@ -296,6 +296,7 @@ export class AppointmentsService {
         data: {
           startTime,
           endTime,
+          bufferMinutes: appointment.service.bufferMinutes,
           employeeId: targetEmployeeId,
           // New time → the 24 h reminder must go out again
           reminderSentAt: null,
