@@ -22,6 +22,7 @@ function buildPrisma(
       update: jest
         .fn()
         .mockResolvedValue({ id: 'appt-1', status: 'CANCELLED' }),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
     },
   };
 }
@@ -195,15 +196,14 @@ describe('AppointmentsService.updateStatus transitions', () => {
     'allows CONFIRMED -> %s',
     async (target) => {
       const { service, prisma } = setup('CONFIRMED');
-      prisma.appointment.update.mockResolvedValue({
-        id: 'appt-1',
-        status: target,
-      });
 
       await expect(
         service.updateStatus(TENANT_ID, 'appt-1', target),
       ).resolves.toEqual({ id: 'appt-1', status: target });
-      expect(prisma.appointment.update).toHaveBeenCalledTimes(1);
+      expect(prisma.appointment.updateMany).toHaveBeenCalledWith({
+        where: { id: 'appt-1', tenantId: TENANT_ID, status: 'CONFIRMED' },
+        data: { status: target, cancellationReason: undefined },
+      });
     },
   );
 
@@ -239,28 +239,30 @@ describe('AppointmentsService.updateStatus transitions', () => {
         status: 400,
         message,
       });
-      expect(prisma.appointment.update).not.toHaveBeenCalled();
+      expect(prisma.appointment.updateMany).not.toHaveBeenCalled();
       expect(email.sendBookingCancellation).not.toHaveBeenCalled();
     },
   );
 
-  it('maps an exclusion violation (23P01) on update to 409', async () => {
-    const { service, prisma } = setup('CONFIRMED');
-    prisma.appointment.update.mockRejectedValue(
-      new Error('conflicting key value violates appointment_no_overlap 23P01'),
-    );
+  it('returns 409 without emailing when the status changed concurrently', async () => {
+    const { service, prisma, email } = setup('CONFIRMED');
+    // Another request moved the appointment out of CONFIRMED between the read
+    // and this write, so the conditional update matches no row.
+    prisma.appointment.updateMany.mockResolvedValue({ count: 0 });
 
     await expect(
-      service.updateStatus(TENANT_ID, 'appt-1', 'COMPLETED'),
+      service.updateStatus(TENANT_ID, 'appt-1', 'CANCELLED', 'motivo'),
     ).rejects.toMatchObject({
       status: 409,
-      message: 'Este horario ya está ocupado',
+      message:
+        'La cita cambió mientras la actualizabas. Recarga e intenta de nuevo.',
     });
+    expect(email.sendBookingCancellation).not.toHaveBeenCalled();
   });
 
   it('rethrows unrelated update errors untouched', async () => {
     const { service, prisma } = setup('CONFIRMED');
-    prisma.appointment.update.mockRejectedValue(new Error('boom'));
+    prisma.appointment.updateMany.mockRejectedValue(new Error('boom'));
 
     await expect(
       service.updateStatus(TENANT_ID, 'appt-1', 'COMPLETED'),
@@ -372,6 +374,7 @@ describe('AppointmentsService.reschedule', () => {
     expect(prisma.appointment.update).toHaveBeenCalledWith({
       where: { id: 'appt-1' },
       data: {
+        bufferMinutes: 15,
         startTime: new Date(NEW_START),
         endTime: new Date('2030-06-11T16:45:00.000Z'),
         employeeId: 'emp-1',
@@ -390,6 +393,18 @@ describe('AppointmentsService.reschedule', () => {
         time: expect.stringMatching(/11:00/),
         previousTime: expect.stringMatching(/10:00/),
         manageUrl: 'https://app.test/cita/appt-1.sig',
+      }),
+    );
+  });
+
+  it('persists the service buffer when rescheduling', async () => {
+    const { service, prisma } = setup();
+
+    await service.reschedule(TENANT_ID, 'appt-1', NEW_START);
+
+    expect(prisma.appointment.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ bufferMinutes: 15 }),
       }),
     );
   });
@@ -454,9 +469,9 @@ describe('AppointmentsService.reschedule', () => {
 
   it('maps the DB anti-overlap violation to a conflict', async () => {
     const { service } = setup({
-      updateError: new Error(
-        'violates exclusion constraint "appointment_no_overlap"',
-      ),
+      updateError: Object.assign(new Error('driver adapter error'), {
+        cause: { kind: 'postgres', code: '23P01', originalCode: '23P01' },
+      }),
     });
 
     await expect(

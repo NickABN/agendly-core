@@ -17,6 +17,8 @@ import type { DayOfWeek, Service } from '../generated/prisma/client.js';
 /** Sentinel employeeId for "cualquier disponible" searches. */
 export const ANY_EMPLOYEE = 'any';
 
+/** How far before a day to look for appointments whose buffer reaches into it. */
+const BUFFER_LOOKBACK_MS = 24 * 60 * 60 * 1000;
 @Injectable()
 export class AvailabilityService {
   constructor(private readonly prisma: PrismaService) {}
@@ -171,24 +173,34 @@ export class AvailabilityService {
       },
     });
 
-    // 2. Existing CONFIRMED appointments that OVERLAP the day (an appointment
-    //    ending after midnight still blocks its share of this day)
+    // 2. Existing CONFIRMED appointments whose occupied range (end + its
+    //    buffer) overlaps the day. Prisma cannot filter on endTime +
+    //    bufferMinutes, so fetch with a bounded lookback and filter below.
+    //    Buffers longer than the lookback are still enforced by the DB
+    //    constraint (appointment_no_overlap): worst case the booking gets a 409.
+    const lookbackStart = new Date(dayStart.getTime() - BUFFER_LOOKBACK_MS);
     const appointments = await this.prisma.appointment.findMany({
       where: {
         tenantId,
         employeeId,
         startTime: { lt: dayEnd },
-        endTime: { gt: dayStart },
+        endTime: { gt: lookbackStart },
         status: 'CONFIRMED',
         ...(excludeAppointmentId ? { id: { not: excludeAppointmentId } } : {}),
       },
       orderBy: { startTime: 'asc' },
     });
 
-    const bookedSlots = appointments.map((a) => ({
-      start: a.startTime,
-      end: a.endTime,
-    }));
+    const bookedSlots = appointments
+      .map((appointment) => ({
+        start: appointment.startTime,
+        // Expand the occupied range before generateSlots clamps it to the day.
+        end: new Date(
+          appointment.endTime.getTime() +
+            (appointment.bufferMinutes ?? 0) * 60_000,
+        ),
+      }))
+      .filter((slot) => slot.end.getTime() > dayStart.getTime());
 
     let slots: TimeSlotDto[];
 
@@ -298,8 +310,8 @@ export class AvailabilityService {
     const workStartMinutes = timeToMinutes(workStart);
     const workEndMinutes = timeToMinutes(workEnd);
 
-    // Booked ranges as minutes relative to the tenant-TZ midnight of `date`,
-    // clamped to the day so cross-midnight appointments still block correctly.
+    // Booked ranges, including appointment buffers, as minutes relative to the
+    // tenant-TZ midnight of `date`, clamped so cross-midnight ranges block too.
     const dayStartMs = zonedToUtc(date, '00:00', timezone).getTime();
     const booked = bookedSlots.map((slot) => ({
       start: Math.max(0, (slot.start.getTime() - dayStartMs) / 60_000),
@@ -310,9 +322,10 @@ export class AvailabilityService {
 
     while (cursor + durationMinutes <= workEndMinutes) {
       const slotEnd = cursor + durationMinutes;
+      const occupiedEnd = slotEnd + bufferMinutes;
 
       const isOverlapping = booked.some(
-        (b) => cursor < b.end && slotEnd > b.start,
+        (b) => cursor < b.end && occupiedEnd > b.start,
       );
 
       if (!isOverlapping) {

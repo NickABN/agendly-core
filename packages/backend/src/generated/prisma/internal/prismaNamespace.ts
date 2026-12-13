@@ -1577,6 +1577,7 @@ export const AppointmentScalarFieldEnum = {
   clientEmail: 'clientEmail',
   startTime: 'startTime',
   endTime: 'endTime',
+  bufferMinutes: 'bufferMinutes',
   status: 'status',
   channel: 'channel',
   cancellationReason: 'cancellationReason',

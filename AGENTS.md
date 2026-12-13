@@ -66,7 +66,7 @@ The booking engine accepts appointments without knowing the source channel (web 
 
 ### Availability Engine
 
-Core business logic in `packages/backend/src/availability/`. Computes available time slots based on employee schedules, schedule exceptions, existing appointments, service duration, and buffer time. Must use a Prisma transaction when creating appointments to prevent double-booking.
+Core business logic in `packages/backend/src/availability/`. Computes available time slots based on employee schedules, schedule exceptions, existing appointments, service duration, and buffer time. Each appointment snapshots its service's buffer, which blocks that employee's agenda immediately after the appointment; the database exclusion constraint enforces the same occupied range across concurrent bookings. Booking and consent writes still use a Prisma transaction.
 
 ### Shared DTOs
 

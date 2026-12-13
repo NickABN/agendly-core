@@ -27,10 +27,12 @@ export type AggregateAppointment = {
 }
 
 export type AppointmentAvgAggregateOutputType = {
+  bufferMinutes: number | null
   bookingDurationSec: number | null
 }
 
 export type AppointmentSumAggregateOutputType = {
+  bufferMinutes: number | null
   bookingDurationSec: number | null
 }
 
@@ -44,6 +46,7 @@ export type AppointmentMinAggregateOutputType = {
   clientEmail: string | null
   startTime: Date | null
   endTime: Date | null
+  bufferMinutes: number | null
   status: $Enums.AppointmentStatus | null
   channel: $Enums.AppointmentChannel | null
   cancellationReason: string | null
@@ -63,6 +66,7 @@ export type AppointmentMaxAggregateOutputType = {
   clientEmail: string | null
   startTime: Date | null
   endTime: Date | null
+  bufferMinutes: number | null
   status: $Enums.AppointmentStatus | null
   channel: $Enums.AppointmentChannel | null
   cancellationReason: string | null
@@ -82,6 +86,7 @@ export type AppointmentCountAggregateOutputType = {
   clientEmail: number
   startTime: number
   endTime: number
+  bufferMinutes: number
   status: number
   channel: number
   cancellationReason: number
@@ -94,10 +99,12 @@ export type AppointmentCountAggregateOutputType = {
 
 
 export type AppointmentAvgAggregateInputType = {
+  bufferMinutes?: true
   bookingDurationSec?: true
 }
 
 export type AppointmentSumAggregateInputType = {
+  bufferMinutes?: true
   bookingDurationSec?: true
 }
 
@@ -111,6 +118,7 @@ export type AppointmentMinAggregateInputType = {
   clientEmail?: true
   startTime?: true
   endTime?: true
+  bufferMinutes?: true
   status?: true
   channel?: true
   cancellationReason?: true
@@ -130,6 +138,7 @@ export type AppointmentMaxAggregateInputType = {
   clientEmail?: true
   startTime?: true
   endTime?: true
+  bufferMinutes?: true
   status?: true
   channel?: true
   cancellationReason?: true
@@ -149,6 +158,7 @@ export type AppointmentCountAggregateInputType = {
   clientEmail?: true
   startTime?: true
   endTime?: true
+  bufferMinutes?: true
   status?: true
   channel?: true
   cancellationReason?: true
@@ -255,6 +265,7 @@ export type AppointmentGroupByOutputType = {
   clientEmail: string | null
   startTime: Date
   endTime: Date
+  bufferMinutes: number
   status: $Enums.AppointmentStatus
   channel: $Enums.AppointmentChannel
   cancellationReason: string | null
@@ -297,6 +308,7 @@ export type AppointmentWhereInput = {
   clientEmail?: Prisma.StringNullableFilter<"Appointment"> | string | null
   startTime?: Prisma.DateTimeFilter<"Appointment"> | Date | string
   endTime?: Prisma.DateTimeFilter<"Appointment"> | Date | string
+  bufferMinutes?: Prisma.IntFilter<"Appointment"> | number
   status?: Prisma.EnumAppointmentStatusFilter<"Appointment"> | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFilter<"Appointment"> | $Enums.AppointmentChannel
   cancellationReason?: Prisma.StringNullableFilter<"Appointment"> | string | null
@@ -319,6 +331,7 @@ export type AppointmentOrderByWithRelationInput = {
   clientEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  bufferMinutes?: Prisma.SortOrder
   status?: Prisma.SortOrder
   channel?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -344,6 +357,7 @@ export type AppointmentWhereUniqueInput = Prisma.AtLeast<{
   clientEmail?: Prisma.StringNullableFilter<"Appointment"> | string | null
   startTime?: Prisma.DateTimeFilter<"Appointment"> | Date | string
   endTime?: Prisma.DateTimeFilter<"Appointment"> | Date | string
+  bufferMinutes?: Prisma.IntFilter<"Appointment"> | number
   status?: Prisma.EnumAppointmentStatusFilter<"Appointment"> | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFilter<"Appointment"> | $Enums.AppointmentChannel
   cancellationReason?: Prisma.StringNullableFilter<"Appointment"> | string | null
@@ -366,6 +380,7 @@ export type AppointmentOrderByWithAggregationInput = {
   clientEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  bufferMinutes?: Prisma.SortOrder
   status?: Prisma.SortOrder
   channel?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -393,6 +408,7 @@ export type AppointmentScalarWhereWithAggregatesInput = {
   clientEmail?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
   startTime?: Prisma.DateTimeWithAggregatesFilter<"Appointment"> | Date | string
   endTime?: Prisma.DateTimeWithAggregatesFilter<"Appointment"> | Date | string
+  bufferMinutes?: Prisma.IntWithAggregatesFilter<"Appointment"> | number
   status?: Prisma.EnumAppointmentStatusWithAggregatesFilter<"Appointment"> | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelWithAggregatesFilter<"Appointment"> | $Enums.AppointmentChannel
   cancellationReason?: Prisma.StringNullableWithAggregatesFilter<"Appointment"> | string | null
@@ -409,6 +425,7 @@ export type AppointmentCreateInput = {
   clientEmail?: string | null
   startTime: Date | string
   endTime: Date | string
+  bufferMinutes?: number
   status?: $Enums.AppointmentStatus
   channel?: $Enums.AppointmentChannel
   cancellationReason?: string | null
@@ -431,6 +448,7 @@ export type AppointmentUncheckedCreateInput = {
   clientEmail?: string | null
   startTime: Date | string
   endTime: Date | string
+  bufferMinutes?: number
   status?: $Enums.AppointmentStatus
   channel?: $Enums.AppointmentChannel
   cancellationReason?: string | null
@@ -447,6 +465,7 @@ export type AppointmentUpdateInput = {
   clientEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bufferMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFieldUpdateOperationsInput | $Enums.AppointmentChannel
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -469,6 +488,7 @@ export type AppointmentUncheckedUpdateInput = {
   clientEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bufferMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFieldUpdateOperationsInput | $Enums.AppointmentChannel
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -488,6 +508,7 @@ export type AppointmentCreateManyInput = {
   clientEmail?: string | null
   startTime: Date | string
   endTime: Date | string
+  bufferMinutes?: number
   status?: $Enums.AppointmentStatus
   channel?: $Enums.AppointmentChannel
   cancellationReason?: string | null
@@ -504,6 +525,7 @@ export type AppointmentUpdateManyMutationInput = {
   clientEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bufferMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFieldUpdateOperationsInput | $Enums.AppointmentChannel
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -523,6 +545,7 @@ export type AppointmentUncheckedUpdateManyInput = {
   clientEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bufferMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFieldUpdateOperationsInput | $Enums.AppointmentChannel
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -552,6 +575,7 @@ export type AppointmentCountOrderByAggregateInput = {
   clientEmail?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  bufferMinutes?: Prisma.SortOrder
   status?: Prisma.SortOrder
   channel?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrder
@@ -562,6 +586,7 @@ export type AppointmentCountOrderByAggregateInput = {
 }
 
 export type AppointmentAvgOrderByAggregateInput = {
+  bufferMinutes?: Prisma.SortOrder
   bookingDurationSec?: Prisma.SortOrder
 }
 
@@ -575,6 +600,7 @@ export type AppointmentMaxOrderByAggregateInput = {
   clientEmail?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  bufferMinutes?: Prisma.SortOrder
   status?: Prisma.SortOrder
   channel?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrder
@@ -594,6 +620,7 @@ export type AppointmentMinOrderByAggregateInput = {
   clientEmail?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  bufferMinutes?: Prisma.SortOrder
   status?: Prisma.SortOrder
   channel?: Prisma.SortOrder
   cancellationReason?: Prisma.SortOrder
@@ -604,6 +631,7 @@ export type AppointmentMinOrderByAggregateInput = {
 }
 
 export type AppointmentSumOrderByAggregateInput = {
+  bufferMinutes?: Prisma.SortOrder
   bookingDurationSec?: Prisma.SortOrder
 }
 
@@ -756,6 +784,7 @@ export type AppointmentCreateWithoutTenantInput = {
   clientEmail?: string | null
   startTime: Date | string
   endTime: Date | string
+  bufferMinutes?: number
   status?: $Enums.AppointmentStatus
   channel?: $Enums.AppointmentChannel
   cancellationReason?: string | null
@@ -776,6 +805,7 @@ export type AppointmentUncheckedCreateWithoutTenantInput = {
   clientEmail?: string | null
   startTime: Date | string
   endTime: Date | string
+  bufferMinutes?: number
   status?: $Enums.AppointmentStatus
   channel?: $Enums.AppointmentChannel
   cancellationReason?: string | null
@@ -824,6 +854,7 @@ export type AppointmentScalarWhereInput = {
   clientEmail?: Prisma.StringNullableFilter<"Appointment"> | string | null
   startTime?: Prisma.DateTimeFilter<"Appointment"> | Date | string
   endTime?: Prisma.DateTimeFilter<"Appointment"> | Date | string
+  bufferMinutes?: Prisma.IntFilter<"Appointment"> | number
   status?: Prisma.EnumAppointmentStatusFilter<"Appointment"> | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFilter<"Appointment"> | $Enums.AppointmentChannel
   cancellationReason?: Prisma.StringNullableFilter<"Appointment"> | string | null
@@ -840,6 +871,7 @@ export type AppointmentCreateWithoutEmployeeInput = {
   clientEmail?: string | null
   startTime: Date | string
   endTime: Date | string
+  bufferMinutes?: number
   status?: $Enums.AppointmentStatus
   channel?: $Enums.AppointmentChannel
   cancellationReason?: string | null
@@ -860,6 +892,7 @@ export type AppointmentUncheckedCreateWithoutEmployeeInput = {
   clientEmail?: string | null
   startTime: Date | string
   endTime: Date | string
+  bufferMinutes?: number
   status?: $Enums.AppointmentStatus
   channel?: $Enums.AppointmentChannel
   cancellationReason?: string | null
@@ -902,6 +935,7 @@ export type AppointmentCreateWithoutServiceInput = {
   clientEmail?: string | null
   startTime: Date | string
   endTime: Date | string
+  bufferMinutes?: number
   status?: $Enums.AppointmentStatus
   channel?: $Enums.AppointmentChannel
   cancellationReason?: string | null
@@ -922,6 +956,7 @@ export type AppointmentUncheckedCreateWithoutServiceInput = {
   clientEmail?: string | null
   startTime: Date | string
   endTime: Date | string
+  bufferMinutes?: number
   status?: $Enums.AppointmentStatus
   channel?: $Enums.AppointmentChannel
   cancellationReason?: string | null
@@ -966,6 +1001,7 @@ export type AppointmentCreateManyTenantInput = {
   clientEmail?: string | null
   startTime: Date | string
   endTime: Date | string
+  bufferMinutes?: number
   status?: $Enums.AppointmentStatus
   channel?: $Enums.AppointmentChannel
   cancellationReason?: string | null
@@ -982,6 +1018,7 @@ export type AppointmentUpdateWithoutTenantInput = {
   clientEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bufferMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFieldUpdateOperationsInput | $Enums.AppointmentChannel
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1002,6 +1039,7 @@ export type AppointmentUncheckedUpdateWithoutTenantInput = {
   clientEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bufferMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFieldUpdateOperationsInput | $Enums.AppointmentChannel
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1020,6 +1058,7 @@ export type AppointmentUncheckedUpdateManyWithoutTenantInput = {
   clientEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bufferMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFieldUpdateOperationsInput | $Enums.AppointmentChannel
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1038,6 +1077,7 @@ export type AppointmentCreateManyEmployeeInput = {
   clientEmail?: string | null
   startTime: Date | string
   endTime: Date | string
+  bufferMinutes?: number
   status?: $Enums.AppointmentStatus
   channel?: $Enums.AppointmentChannel
   cancellationReason?: string | null
@@ -1054,6 +1094,7 @@ export type AppointmentUpdateWithoutEmployeeInput = {
   clientEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bufferMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFieldUpdateOperationsInput | $Enums.AppointmentChannel
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1074,6 +1115,7 @@ export type AppointmentUncheckedUpdateWithoutEmployeeInput = {
   clientEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bufferMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFieldUpdateOperationsInput | $Enums.AppointmentChannel
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1092,6 +1134,7 @@ export type AppointmentUncheckedUpdateManyWithoutEmployeeInput = {
   clientEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bufferMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFieldUpdateOperationsInput | $Enums.AppointmentChannel
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1110,6 +1153,7 @@ export type AppointmentCreateManyServiceInput = {
   clientEmail?: string | null
   startTime: Date | string
   endTime: Date | string
+  bufferMinutes?: number
   status?: $Enums.AppointmentStatus
   channel?: $Enums.AppointmentChannel
   cancellationReason?: string | null
@@ -1126,6 +1170,7 @@ export type AppointmentUpdateWithoutServiceInput = {
   clientEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bufferMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFieldUpdateOperationsInput | $Enums.AppointmentChannel
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1146,6 +1191,7 @@ export type AppointmentUncheckedUpdateWithoutServiceInput = {
   clientEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bufferMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFieldUpdateOperationsInput | $Enums.AppointmentChannel
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1164,6 +1210,7 @@ export type AppointmentUncheckedUpdateManyWithoutServiceInput = {
   clientEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bufferMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumAppointmentStatusFieldUpdateOperationsInput | $Enums.AppointmentStatus
   channel?: Prisma.EnumAppointmentChannelFieldUpdateOperationsInput | $Enums.AppointmentChannel
   cancellationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1185,6 +1232,7 @@ export type AppointmentSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   clientEmail?: boolean
   startTime?: boolean
   endTime?: boolean
+  bufferMinutes?: boolean
   status?: boolean
   channel?: boolean
   cancellationReason?: boolean
@@ -1207,6 +1255,7 @@ export type AppointmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   clientEmail?: boolean
   startTime?: boolean
   endTime?: boolean
+  bufferMinutes?: boolean
   status?: boolean
   channel?: boolean
   cancellationReason?: boolean
@@ -1229,6 +1278,7 @@ export type AppointmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   clientEmail?: boolean
   startTime?: boolean
   endTime?: boolean
+  bufferMinutes?: boolean
   status?: boolean
   channel?: boolean
   cancellationReason?: boolean
@@ -1251,6 +1301,7 @@ export type AppointmentSelectScalar = {
   clientEmail?: boolean
   startTime?: boolean
   endTime?: boolean
+  bufferMinutes?: boolean
   status?: boolean
   channel?: boolean
   cancellationReason?: boolean
@@ -1260,7 +1311,7 @@ export type AppointmentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "employeeId" | "serviceId" | "clientName" | "clientPhone" | "clientEmail" | "startTime" | "endTime" | "status" | "channel" | "cancellationReason" | "bookingDurationSec" | "reminderSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
+export type AppointmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "employeeId" | "serviceId" | "clientName" | "clientPhone" | "clientEmail" | "startTime" | "endTime" | "bufferMinutes" | "status" | "channel" | "cancellationReason" | "bookingDurationSec" | "reminderSentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
 export type AppointmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   employee?: boolean | Prisma.EmployeeDefaultArgs<ExtArgs>
@@ -1294,6 +1345,7 @@ export type $AppointmentPayload<ExtArgs extends runtime.Types.Extensions.Interna
     clientEmail: string | null
     startTime: Date
     endTime: Date
+    bufferMinutes: number
     status: $Enums.AppointmentStatus
     channel: $Enums.AppointmentChannel
     cancellationReason: string | null
@@ -1736,6 +1788,7 @@ export interface AppointmentFieldRefs {
   readonly clientEmail: Prisma.FieldRef<"Appointment", 'String'>
   readonly startTime: Prisma.FieldRef<"Appointment", 'DateTime'>
   readonly endTime: Prisma.FieldRef<"Appointment", 'DateTime'>
+  readonly bufferMinutes: Prisma.FieldRef<"Appointment", 'Int'>
   readonly status: Prisma.FieldRef<"Appointment", 'AppointmentStatus'>
   readonly channel: Prisma.FieldRef<"Appointment", 'AppointmentChannel'>
   readonly cancellationReason: Prisma.FieldRef<"Appointment", 'String'>
