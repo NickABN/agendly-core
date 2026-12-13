@@ -59,6 +59,17 @@ jobs:
         env:
           DATABASE_URL: postgresql://agendly:agendly_test@localhost:5432/agendly_test
 
+      - name: Deploy database migrations
+        run: pnpm --filter @agendly/backend exec prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://agendly:agendly_test@localhost:5432/agendly_test
+
+      - name: Backend end-to-end tests
+        run: pnpm --filter @agendly/backend test:e2e
+        env:
+          DATABASE_URL: postgresql://agendly:agendly_test@localhost:5432/agendly_test
+          JWT_SECRET: e2e-only-dummy-secret-0123456789abcdef0123456789
+
       # Keep deploy-time failures visible before Render/Netlify sees them.
       - name: Build
         run: pnpm build

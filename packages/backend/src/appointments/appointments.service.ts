@@ -10,7 +10,7 @@ import { EmailService } from '../email/email.service';
 import { AppointmentLinkService } from '../email/appointment-link.service';
 import { NoShowRiskService } from '../insights/no-show-risk.service';
 import { AvailabilityService } from '../availability/availability.service';
-import { isNoOverlapViolation } from '../availability/booking.service';
+import { isSlotConflict } from '../availability/booking.service';
 import {
   BUSINESS_TZ,
   addDays,
@@ -28,6 +28,23 @@ import type {
   TimeSlotDto,
 } from '@agendly/shared';
 import type { AppointmentStatus } from '../generated/prisma/client.js';
+
+const ALLOWED_STATUS_TRANSITIONS: Record<
+  AppointmentStatus,
+  readonly AppointmentStatus[]
+> = {
+  CONFIRMED: ['CANCELLED', 'COMPLETED', 'NO_SHOW'],
+  CANCELLED: [],
+  COMPLETED: [],
+  NO_SHOW: [],
+};
+
+const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
+  CONFIRMED: 'confirmada',
+  CANCELLED: 'cancelada',
+  COMPLETED: 'completada',
+  NO_SHOW: 'no asistida',
+};
 
 /** Calendar reads + status mutation. Client CRM lives in ClientsService. */
 @Injectable()
@@ -164,12 +181,30 @@ export class AppointmentsService {
       throw new NotFoundException('Cita no encontrada');
     }
 
-    const updated = await this.prisma.appointment.update({
-      where: { id: appointmentId },
-      data: { status, cancellationReason },
-    });
+    if (!ALLOWED_STATUS_TRANSITIONS[appointment.status].includes(status)) {
+      throw new BadRequestException(
+        `No se puede cambiar una cita de ${APPOINTMENT_STATUS_LABELS[appointment.status]} a ${APPOINTMENT_STATUS_LABELS[status]}`,
+      );
+    }
 
-    if (status === 'CANCELLED' && appointment.clientEmail) {
+    let updated;
+    try {
+      updated = await this.prisma.appointment.update({
+        where: { id: appointmentId },
+        data: { status, cancellationReason },
+      });
+    } catch (err) {
+      if (isSlotConflict(err)) {
+        throw new ConflictException('Este horario ya está ocupado');
+      }
+      throw err;
+    }
+
+    if (
+      appointment.status !== status &&
+      status === 'CANCELLED' &&
+      appointment.clientEmail
+    ) {
       this.sendCancellationEmail(appointment, cancellationReason);
     }
 
@@ -275,7 +310,7 @@ export class AppointmentsService {
         },
       });
     } catch (err) {
-      if (isNoOverlapViolation(err)) {
+      if (isSlotConflict(err)) {
         throw new ConflictException('Este horario ya está ocupado');
       }
       throw err;
