@@ -279,6 +279,25 @@ describe('BookingService.createBooking', () => {
     ).rejects.toBeInstanceOf(ConflictException);
   });
 
+  it('maps a Postgres deadlock (40P01) between concurrent bookings to a 409', async () => {
+    prisma.$transaction.mockRejectedValue(
+      new Error('deadlock detected (code 40P01)'),
+    );
+
+    await expect(
+      bookingService.createBooking(TENANT_ID, buildDto()),
+    ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('still surfaces unrelated database errors unchanged', async () => {
+    const dbError = new Error('connection terminated unexpectedly');
+    prisma.$transaction.mockRejectedValue(dbError);
+
+    await expect(
+      bookingService.createBooking(TENANT_ID, buildDto()),
+    ).rejects.toBe(dbError);
+  });
+
   it('does not send email when clientEmail is missing', async () => {
     await bookingService.createBooking(
       TENANT_ID,

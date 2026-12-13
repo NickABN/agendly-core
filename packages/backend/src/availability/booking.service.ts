@@ -162,7 +162,7 @@ export class BookingService {
         }),
       ]);
     } catch (err) {
-      if (isNoOverlapViolation(err)) {
+      if (isSlotConflict(err)) {
         throw new ConflictException('Este horario ya está ocupado');
       }
       throw err;
@@ -229,4 +229,20 @@ export function isNoOverlapViolation(err: unknown): boolean {
   return (
     message.includes('appointment_no_overlap') || message.includes('23P01')
   );
+}
+
+/** Postgres deadlock (40P01). */
+function isDeadlock(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err);
+  return message.includes('40P01') || /deadlock detected/i.test(message);
+}
+
+/**
+ * A write lost a race for the same slot. Concurrent inserts checked by the
+ * appointment_no_overlap exclusion constraint usually fail with 23P01, but
+ * Postgres can also abort one of them with a deadlock (40P01); for the client
+ * both mean the slot was taken, so both map to 409.
+ */
+export function isSlotConflict(err: unknown): boolean {
+  return isNoOverlapViolation(err) || isDeadlock(err);
 }
